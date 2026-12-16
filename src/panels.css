@@ -165,3 +165,16 @@
   .star-notes span { flex-direction: row; }
   .panel .primary { font-size: 20px; }
 }
+.print {
+  aspect-ratio: 3/4; width: min(93%, 38dvh); display: grid; align-items: center; margin: 0 auto 14px;
+  border-radius: 12px; background: #ffdfad; overflow: hidden;
+  box-shadow: 0 3px 7px #4a0b2738;
+}
+.print img { width: 100%; pointer-events: auto; -webkit-touch-callout: default; user-select: auto; }
+.share-buttons .minor { margin-top: 14px; }
+.manual-copy { padding: 7px; width: 95%; user-select: all; margin-top: 10px; }
+.results .goal { font-size: 18px; border-radius: 20px; color: #fff8df; margin-top: 0; background: #b71e34; padding: 7px 10px; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .sharing { display: flex; gap: 12px; align-items: center; justify-content: center; }
+  .print { width: min(44%,46dvh); margin: 0; }
+}

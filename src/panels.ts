@@ -94,6 +94,7 @@ export function scoreView(game: Search) {
   const complete = save.records.every(r=>r.stars)
   const place = scenes[n]
   return `<div class="results">
+    ${game.challenge ? `<p class="goal">${win && Math.ceil(r.elapsed/100)*100 < game.challenge ? t("Challenge won!","挑战成功！") : t("Time to beat","挑战目标")+" "+formatTime(game.challenge)}</p>`:""}
     <h3>${loc(place.place)} · ${loc(place.title)}</h3>
     ${win ? stars(r.stars) : `<div class="late">${item('clock')}</div>`}
     <div class="numbers">

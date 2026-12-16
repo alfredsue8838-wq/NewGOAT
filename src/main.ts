@@ -57,7 +57,7 @@ import './search.css'
 import './panels.css'
 import { audio } from './audio'
 import { animate, burst } from './fx'
-import { loc, next, collected } from './state'
+import { loc, next } from './state'
 import { scenes, art } from './scenes'
 import { Search } from './search'
 import { album, howTo, pauseView, sceneList, scoreView, storyView, tourView } from './panels'
@@ -166,7 +166,7 @@ function preload(n:number) {
   return img
 }
 
-async function startScene(index:number) {
+async function startScene(index:number, seed?:number, goal?:number) {
   clean()
   const token = loadToken
   selected = index
@@ -184,7 +184,7 @@ async function startScene(index:number) {
   } finally { clearTimeout(timer) }
   if (token!==loadToken) return
   dismiss()
-  game = new Search(index,(i)=>modal('story-view',t('Culture card','文化卡'),storyView(index,i,'play'),resume),score)
+  game = new Search(index,(i)=>modal('story-view',t('Culture card','文化卡'),storyView(index,i,'play'),resume),score,seed,goal)
   if (!save.taught) help(true)
   else resume()
 }
@@ -228,7 +228,20 @@ document.addEventListener('click', e=>{
     case 'scenes': showScenes(); break
     case 'play': void startScene(next()); break
     case 'scene': void startScene(id); break
-    case 'retry': void startScene(selected); break
+    case 'retry': void startScene(selected,game?.challenge!=null ? game.seed : undefined,game?.challenge); break
+    case 'challenge': {
+      const task = parseChallenge(location.hash)
+      if (task) void startScene(task.index,task.seed,task.goal)
+      else home()
+      break
+    }
+    case 'share': void sharePanel(); break
+    case 'native': void nativeShare(); break
+    case 'copy': void copy(); break
+    case 'download':
+      if (imageUrl) download(imageUrl)
+      else note(t('Preparing image…','海报生成中…'))
+      break
     case 'next': void startScene(selected<4 ? selected+1:next()); break
     case 'tour': tour(); break
     case 'start': case 'resume': resume(); break
@@ -263,3 +276,88 @@ window.addEventListener('pagehide',()=>{
 localize()
 home()
 window.addEventListener('load',()=>preload(next()))
+
+import { challengeText, copyLink, download, poster, sharingPanel } from './share'
+import { parseChallenge } from './challenge'
+import { formatTime } from './game'
+
+let imageUrl = ''
+let shareFile: File | undefined
+let shareData: ShareData = {}
+function cleanupPoster() {
+  if (imageUrl) URL.revokeObjectURL(imageUrl)
+  imageUrl = ''
+  shareFile = undefined
+}
+async function sharePanel() {
+  if (!game) return
+  const all = active==='tour'
+  const data = challengeText(game,all)
+  shareData = data
+  cleanupPoster()
+  modal('share-panel',t('Challenge friends','挑战好友'),sharingPanel(),()=>{
+    cleanupPoster()
+    if (all) tour()
+    else score()
+  })
+  const frame = overlay.querySelector<HTMLElement>('.print')!
+  try {
+    const result = await poster(game,all,data.url)
+    if (!frame.isConnected) return
+    shareFile = result
+    imageUrl = URL.createObjectURL(result)
+    const preview = new Image()
+    preview.alt = data.text
+    preview.src = imageUrl
+    frame.replaceChildren(preview)
+  } catch {
+    if (frame.isConnected) {
+      frame.textContent = data.text
+      overlay.querySelector<HTMLButtonElement>('[data-act=download]')!.hidden = true
+    }
+  }
+}
+
+async function copy() {
+  if (!shareData.url) return
+  let done = false
+  try { done = await copyLink(shareData.url) } catch { /* Manual copy below */ }
+  if (done) note(t('Link copied!','链接已复制！'))
+  else {
+    const box = document.createElement('input')
+    box.value = shareData.url
+    box.readOnly = true
+    box.className = 'manual-copy'
+    overlay.querySelector('.manual-copy')?.remove()
+    overlay.querySelector('.share-buttons')?.append(box)
+    box.select()
+    note(t('Select the link to copy it.','请选择链接并复制。'))
+  }
+}
+async function nativeShare() {
+  if (navigator.share) {
+    const files = shareFile ? [shareFile] : []
+    try {
+      if (files.length && navigator.canShare?.({...shareData,files})) await navigator.share({...shareData,files})
+      else await navigator.share(shareData)
+      return
+    } catch (error) { if ((error as Error).name==='AbortError') return }
+  }
+  await copy()
+}
+
+function invite() {
+  const challenge = parseChallenge(location.hash)
+  if (!challenge) return
+  const {index,goal} = challenge
+  const scene = scenes[index]
+  preload(index)
+  modal('invitation',t('Friend challenge','好友挑战'),
+    `<div class="pause-scene" style="background-image:url(${art(scene)})">
+      <h3>${loc(scene.place)}</h3><p>${loc(scene.title)}</p>
+    </div>
+    <p>${goal ? t(`Can you find 5 goats faster than ${formatTime(goal)}?`,`你能在 ${formatTime(goal)} 内找齐 5 只小羊吗？`) :
+      t('Can you find all five hidden goats?','你能找出全部五只小羊吗？')}</p><br>
+    ${primary('challenge',t('Play challenge','接受挑战'),'Play')}`,dismiss)
+}
+invite()

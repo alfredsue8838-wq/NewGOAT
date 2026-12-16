@@ -139,7 +139,13 @@ canvas {
   inset: 0;
   background: linear-gradient(transparent 58%, #31033312 72%, #140b3d61);
 }
-@media (max-aspect-ratio: 9/10) {
+@media (max-aspect-ratio: 7/5) {
+  #backdrop {
+    background-image: url(/art/festival-square.webp);
+    background-size: 100% 100%;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
   #backdrop {
     background-image: url(/art/festival-mobile.webp);
     background-size: 100% 100%;

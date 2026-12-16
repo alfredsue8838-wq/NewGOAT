@@ -18,14 +18,16 @@ const css = files.find((f) => f.fileName.endsWith('.css')).source
 const entries = {}
 for (const dir of ['art', 'sound']) {
   for (const file of await readdir('public/' + dir)) {
-    if (!/\.(webp|mp3)$/.test(file) || file === 'cover.webp') continue
+    if (!/\.(webp|mp3)$/.test(file)) continue
     const path = dir + '/' + file
     entries[path] = (await readFile('public/' + path)).toString('base64')
   }
 }
+const notices = await readFile('public/THIRD-PARTY-NOTICES.txt', 'utf8')
 const html = (await readFile('index.html', 'utf8'))
   .replace(/\s+<link [^>]+>/g, '')
-  .replace(/\s+<meta property="og:[^>]+>/g, '')
+  .replace(/\s+<meta\s+property="og:[^>]+>/g, '')
+  .replace('</body>', () => `<script type="text/plain" id="licenses">${notices}</script></body>`)
   .replace(
     '<script type="module" src="/src/main.ts"></script>',
     () => String.raw`<script>

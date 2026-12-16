@@ -110,6 +110,7 @@ export async function poster(game:Search,tour:boolean,url:string) {
   line(invite,cx,1228,61,'#b62132',633)
   const code = challengeCode({index,seed:game.seed,goal:r.phase==='won'?r.elapsed:0})
   line(tour?t('Explore the whole festival','一起来逛新春庆典') : code,cx,1298,45,'#5a2333',622)
+  if (!tour) line(t('Enter the code in Scenes','去「场景」输入挑战码'),cx,1342,28,'#99472c',622)
   if (qr) c.drawImage(qr,769,1135)
   rect(17,17,1046,1406,49,'transparent','#ffe28d',6)
   return await new Promise<File>((ok,bad)=>canvas.toBlob(b=>b?ok(new File([b],'hidden-goat.png',{type:'image/png'})):bad()))

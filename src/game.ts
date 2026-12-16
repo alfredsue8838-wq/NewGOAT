@@ -59,3 +59,7 @@ export class Round {
 export function formatTime(ms: number) {
   return (Math.ceil(ms / 100) / 10).toFixed(1) + 's'
 }
+export function timer(ms:number) {
+  const time = Math.max(0,Math.ceil(ms/1000))
+  return `${Math.floor(time/60)}:${String(time%60).padStart(2,'0')}`
+}

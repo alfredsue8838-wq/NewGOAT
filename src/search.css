@@ -158,3 +158,15 @@
 @keyframes twinkle { 0%,100% { transform: scale(.65) rotate(4deg); } 60% { transform: scale(1.2) rotate(-8deg); } }
 @keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 @keyframes beat { to { transform: scale(1.09); } }
+.cheer {
+  position: fixed; z-index: 9; pointer-events: none; white-space: nowrap;
+  font-size: clamp(24px,3.7vmin,35px); color: #fff294; paint-order: stroke fill;
+  -webkit-text-stroke: 5px #752132; text-shadow: 0 4px 1px #6e1127;
+  animation: cheer .68s ease-out both;
+}
+@keyframes cheer {
+  0% { transform: translate(-50%,-50%) scale(.52) rotate(4deg); }
+  33% { transform: translate(-50%,-110%) scale(1.1) rotate(-6deg); }
+  70% { transform: translate(-50%,-135%) scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: translate(-50%,-185%) scale(.97); opacity: 0; }
+}

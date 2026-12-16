@@ -1,4 +1,5 @@
 import { HEIGHT, WIDTH } from './scenes'
+import { desk, lotus, market, starTunnel, steam } from './festival'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const tau = Math.PI * 2
@@ -173,11 +174,14 @@ function render(c: Ctx,t: number,w: number,h: number,id: string) {
   }
   c.restore()
   if (id==='dunhuang') {
+    starTunnel(c,t)
     sparks(c,t,1377,183,327,160)
     flakes(c,t,w,h,'dust',48)
   } else if (id==='guangzhou') {
+    market(c,t)
     flakes(c,t,w,h,'petal',54)
   } else if (id==='nanchang') {
+    lotus(c,t)
     bloom(c,t%5,592,78,122,'#ffdb7a')
     bloom(c,(t+2)%5,1280,73,108,'#fc84cc')
     for (let i=1;i<70;i++) {
@@ -187,12 +191,14 @@ function render(c: Ctx,t: number,w: number,h: number,id: string) {
     }
     flakes(c,t,w,h,'petal',15)
   } else if (id==='taiyuan') {
+    steam(c,t)
     flakes(c,t,w,h,'snow',125)
     for (let i=0;i<15;i++) {
       const f = (t*.47 + i*.15)%1
       glow(c,(i%2 ? 1274:827) + Math.sin(t*2+i)*12,(i%2 ? 860:930)-f*90,10+f*24,`rgba(255,248,239,${(1-f)*.46})`)
     }
   } else {
+    desk(c,t)
     danceLights(c,t)
     sparks(c,t,316,400,55,45)
     sparks(c,t,1204,400,55,45)
@@ -204,12 +210,14 @@ let frame = 0
 export function animate(id: string, canvas: HTMLCanvasElement) {
   cancelAnimationFrame(frame)
   const c = canvas.getContext('2d')!
+  const page = document.getElementById('page')!
   if (reduced.matches) return
   let prev = 0
   function tick(now: number) {
     if (!canvas.isConnected) return
     frame = requestAnimationFrame(tick)
     if (now-prev < 1000/31) return
+    if (page.inert && prev>0) return
     prev = now
     const w = id==='home' ? canvas.clientWidth : WIDTH
     const h = id==='home' ? canvas.clientHeight : HEIGHT

@@ -1,6 +1,6 @@
 import { art, scenes, chooseSpots, type Spot } from './scenes'
 import { t, loc, save, persist } from './state'
-import { Round, CARDS, GOATS, START_MS } from './game'
+import { Round, CARDS, GOATS, START_MS, BONUS_MS, timer } from './game'
 import { Viewport } from './camera'
 import { animate, burst } from './fx'
 import { kid, circle, icon, item, soundButton } from './ui'
@@ -133,11 +133,11 @@ export class Search {
     const left = Math.ceil(r.remaining / 1000)
     if (left !== this.seconds) {
       this.seconds = left
-      $('#time').textContent = '0:' + String(left).padStart(2,'0')
+      $('#time').textContent = timer(r.remaining)
       $('.time').classList.toggle('urgent',left<=5)
       if (left<=5) audio.cue('tick')
     }
-    $('.meter b').style.transform = `scaleX(${r.remaining/Math.max(START_MS, r.remaining)})`
+    $('.meter b').style.transform = `scaleX(${r.remaining/(START_MS+r.cards.size*BONUS_MS)})`
     if (this.due && this.due <= r.elapsed) {
       this.due = 0
       $('.get-hint span').textContent = t('Hint','提示')
@@ -200,7 +200,7 @@ export class Search {
       if (!records.cards.includes(cardIndex)) { records.cards.push(cardIndex); persist() }
       document.querySelectorAll('.sparkle')[cardIndex].setAttribute('hidden','')
       $('#cards').textContent = String(r.cards.size)
-      $('#time').textContent = '0:' + String(Math.ceil(r.remaining/1000)).padStart(2,'0')
+      $('#time').textContent = timer(r.remaining)
       $('.time').classList.remove('urgent')
       audio.cue('card')
       this.onRead(cardIndex)
@@ -226,6 +226,17 @@ export class Search {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const startX = x+width/2, startY = y+height/2
     burst(startX,startY)
+    const exclaim = document.createElement('span')
+    exclaim.className = 'cheer display'
+    const line = [
+      t('Nice!', '找到啦！'),t('Gotcha!', '抓到啦！'),t('Sharp eyes!', '好眼力！'),
+      t('One left!', '还差一只！'),t('All five!', '找齐啦！')
+    ]
+    exclaim.textContent = line[this.round.goats.size-1]
+    exclaim.style.left = Math.max(75,Math.min(innerWidth-75,startX))+'px'
+    exclaim.style.top = Math.max(60,startY-39)+'px'
+    document.body.append(exclaim)
+    setTimeout(()=>exclaim.remove(),690)
     const goat = document.createElement('div')
     goat.className = 'flying-kid'
     goat.innerHTML = kid(3)

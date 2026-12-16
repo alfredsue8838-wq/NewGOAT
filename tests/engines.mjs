@@ -45,6 +45,15 @@ async function verify(engine) {
       if (res.status() >= 400) errors.push(res.url())
     })
     page.setDefaultTimeout(12000)
+    await page.addInitScript(() => {
+      const start = AudioBufferSourceNode.prototype.start
+      window.music = []
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const result = start.apply(this, args)
+        if (this.loop && this.buffer) window.music.push(this.buffer.duration)
+        return result
+      }
+    })
     const tap = (selector) => page.tap('[data-act="' + selector + '"]')
     const singlePage = offline && engine === chromium
     await page.goto(singlePage ? `http://127.0.0.1:${single.address().port}/` : url)
@@ -62,6 +71,7 @@ async function verify(engine) {
     await tap('play')
     await tap('start')
     await page.waitForSelector('.world')
+    await page.waitForFunction(() => window.music.some((duration) => duration > 33 && duration < 34))
     assert.equal(await page.locator('.target').count(), 5)
     await page.screenshot({ path: 'test-results/' + name + '-play.png' })
     await page.setViewportSize({ width: 1024, height: 690 })

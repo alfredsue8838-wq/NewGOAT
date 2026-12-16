@@ -12,7 +12,8 @@
     "test:browser": "node tests/browser.mjs",
     "offline": "node scripts/offline.mjs",
     "test:engines": "node tests/engines.mjs",
-    "brand": "node scripts/brand.mjs"
+    "brand": "node scripts/brand.mjs",
+    "format": "prettier --write src scripts/*.mjs tests index.html vite.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "5.3.1",

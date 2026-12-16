@@ -1,21 +1,74 @@
 import {
-  createElement, Globe, ChevronDown, ChevronLeft, ChevronRight, Volume2, VolumeX, X,
-  CircleHelp, Pause, Play, RotateCcw, Home, Check, Share2, Download, Link, ZoomIn,
-  ZoomOut, Move, Hand, Maximize, LockKeyhole, ArrowRight, Sparkles, MapPin, Clock3, Trophy,
+  createElement,
+  Globe,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Volume2,
+  VolumeX,
+  X,
+  CircleHelp,
+  Pause,
+  Play,
+  RotateCcw,
+  Home,
+  Check,
+  Share2,
+  Download,
+  Link,
+  ZoomIn,
+  ZoomOut,
+  Move,
+  Hand,
+  Maximize,
+  LockKeyhole,
+  ArrowRight,
+  Sparkles,
+  MapPin,
+  Clock3,
+  Trophy,
 } from 'lucide'
 import { save, t } from './state'
 
 const icons = {
-  Globe, ChevronDown, ChevronLeft, ChevronRight, Volume2, VolumeX, X, CircleHelp,
-  Pause, Play, RotateCcw, Home, Check, Share2, Download, Link, ZoomIn, ZoomOut,
-  Move, Hand, Maximize, LockKeyhole, ArrowRight, Sparkles, MapPin, Clock3, Trophy,
+  Globe,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Volume2,
+  VolumeX,
+  X,
+  CircleHelp,
+  Pause,
+  Play,
+  RotateCcw,
+  Home,
+  Check,
+  Share2,
+  Download,
+  Link,
+  ZoomIn,
+  ZoomOut,
+  Move,
+  Hand,
+  Maximize,
+  LockKeyhole,
+  ArrowRight,
+  Sparkles,
+  MapPin,
+  Clock3,
+  Trophy,
 }
 
-export const icon = (name: keyof typeof icons) => createElement(icons[name], {
-  'aria-hidden': 'true', 'stroke-width': 2.6, width: '1em', height: '1em',
-}).outerHTML
+export const icon = (name: keyof typeof icons) =>
+  createElement(icons[name], {
+    'aria-hidden': 'true',
+    'stroke-width': 2.6,
+    width: '1em',
+    height: '1em',
+  }).outerHTML
 
-export function item(name: 'map'|'album'|'hint'|'cards'|'clock'|'star') {
+export function item(name: 'map' | 'album' | 'hint' | 'cards' | 'clock' | 'star') {
   return `<i class="item ${name}" aria-hidden="true"></i>`
 }
 
@@ -24,13 +77,16 @@ export function circle(action: string, label: string, content: string) {
 }
 
 export function soundButton() {
-  return circle('sound', save.sound ? t('Mute', '关闭声音') : t('Sound on', '开启声音'),
-    icon(save.sound ? 'Volume2' : 'VolumeX'))
+  return circle(
+    'sound',
+    save.sound ? t('Mute', '关闭声音') : t('Sound on', '开启声音'),
+    icon(save.sound ? 'Volume2' : 'VolumeX'),
+  )
 }
 
 export function stars(count: number) {
   return `<div class="stars" role="img" aria-label="${count}/3">
-    ${[1,2,3].map(i => `<span class="${i <= count ? 'bright' : 'dim'}">${item('star')}</span>`).join('')}
+    ${[1, 2, 3].map((i) => `<span class="${i <= count ? 'bright' : 'dim'}">${item('star')}</span>`).join('')}
   </div>`
 }
 
@@ -41,7 +97,8 @@ export function primary(act: string, text: string, face?: keyof typeof icons) {
 // Built at the scene's pixel scale. Each kid has a different expression.
 export function kid(variant = 0) {
   const closed = '<path d="M32 47q5-9 11 0" fill="none" stroke-width="3.8"/>'
-  const eye = '<ellipse cx="38" cy="44" rx="4.6" ry="6.4" fill="#36202b" stroke="none"/><circle cx="36.6" cy="41.4" r="1.8" fill="#fff" stroke="none"/>'
+  const eye =
+    '<ellipse cx="38" cy="44" rx="4.6" ry="6.4" fill="#36202b" stroke="none"/><circle cx="36.6" cy="41.4" r="1.8" fill="#fff" stroke="none"/>'
   const smile = '<path d="M44 53q6 5 12 0Q54 66 48 61Z" fill="#ea5663" stroke-width="2"/>'
   const mouth = '<path d="M44 55Q47 59 50 55Q53 59 56 55" stroke-width="2" fill="none"/>'
   const ear = `<path fill="#fff5db" d="M25 29Q13 25 2 40Q5 54 25 45Z"/><path d="M22 35Q14 34 7 41Q14 47 23 41" fill="#ffab87" stroke="none"/>

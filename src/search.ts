@@ -38,6 +38,7 @@ export class Search {
   spots: Spot[]
   view: Viewport
   newBest = false
+  completedTour = false
   private frame = 0
   private timeout = 0
   private due = 0
@@ -257,6 +258,7 @@ export class Search {
     this.freeze()
     if (this.round.phase==='won') {
       const r = save.records[this.index]
+      this.completedTour = !r.stars && save.records.filter(record=>record.stars).length===scenes.length-1
       r.stars = Math.max(r.stars,this.round.stars)
       this.newBest = !r.best || this.round.elapsed < r.best
       if (this.newBest) r.best = this.round.elapsed

@@ -198,3 +198,17 @@
   .scene-pick .progress { font-size: 14px; }
   .enter-code { margin-top: 6px; }
 }
+.badge, .best {
+  position: absolute; color: #fff6ce; border-radius: 22px;
+  border: 1.5px solid #ffdf86; font-size: 14px; padding: 3px 7px;
+  box-shadow: 0 2px 3px #440b30a6; z-index: 1;
+}
+.best {
+  bottom: 7px; left: 8px; display: flex; gap: 4px; align-items: center;
+  background: #321635ea; border-color: #fff3bb77;
+}
+.best svg { color: var(--gold); }
+.badge {
+  right: -8px; top: -13px; background: linear-gradient(#f6493f,#ba1333);
+  text-shadow: 0 2px #860927;
+}

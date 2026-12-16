@@ -2,6 +2,8 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import jsQR from 'jsqr'
+import { PNG } from 'pngjs'
 import {parseChallenge} from '../src/challenge.ts'
 
 const server = await preview({preview:{host:'127.0.0.1',port:4217,open:false}})
@@ -51,10 +53,10 @@ async function desktop(){
       await shot(p,'level-'+s)
       const layout = await placements(p)
       for (let i=0;i<3;i++) {
-        const time = Number((await p.locator('#time').innerText()).split(':')[1])
+        const time = (await p.locator('#time').innerText()).split(':').reduce((s,t)=>s*60+Number(t),0)
         await point(p,`.sparkle:nth-of-type(${6+i})`)
         await p.waitForSelector('.story')
-        const after = Number((await p.locator('#time').innerText()).split(':')[1])
+        const after = (await p.locator('#time').innerText()).split(':').reduce((s,t)=>s*60+Number(t),0)
         assert.ok(after-time>=9)
         if(!i) {
           await delay(p)
@@ -82,6 +84,8 @@ async function desktop(){
         await (await download).saveAs(screens+'poster.png')
         await act(p,'copy')
         const url = await p.evaluate(()=>navigator.clipboard.readText())
+        const image = PNG.sync.read(fs.readFileSync(screens+'poster.png'))
+        assert.equal(jsQR(image.data, image.width,image.height)?.data,url)
         assert.ok(parseChallenge(new URL(url).hash))
         const other = await create(1280,720)
         await other.goto(url)

@@ -93,3 +93,19 @@ test('reject malformed invite links',()=>{
   for (const s of ['','#play=6.0.0','#play=0.5.4','#play=1.32.3','#play=5.1.601','#play=1.2.a','#play=1.1.1<script>'])
     assert.equal(parseChallenge(s),undefined)
 })
+
+import {challengeCode,parseCode} from '../src/challenge.ts'
+import {timer} from '../src/game.ts'
+test('all codes round-trip, and one minute is displayed as 1:00',()=>{
+  for (let index=0;index<5;index++) for(let seed=0;seed<32;seed++) for(const goal of [0,100,27900,60000]){
+    const task = {index,seed,goal}
+    const code = challengeCode(task)
+    assert.deepEqual(parseCode(code),task)
+    assert.deepEqual(parseCode(code.slice(-6)),task)
+    assert.deepEqual(parseCode(' '+code.toLowerCase()+' '),task)
+  }
+  for(const bad of ['GOAT-132000','100601','600000','1000000','111','0','<img>'])assert.equal(parseCode(bad),undefined)
+  assert.equal(timer(59999),'1:00')
+  assert.equal(timer(30000),'0:30')
+  assert.equal(timer(0),'0:00')
+})

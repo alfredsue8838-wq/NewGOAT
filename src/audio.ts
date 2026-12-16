@@ -18,7 +18,12 @@ class AudioDirector {
   unlock() {
     if (!save.sound || !window.AudioContext || document.hidden) return
     if (!this.context) {
-      this.context = new AudioContext()
+      try {
+        this.context = new AudioContext()
+      } catch {
+        // Some embedded webviews advertise Web Audio but disallow opening a device.
+        return
+      }
       this.master = this.context.createGain()
       this.master.connect(this.context.destination)
       this.bed = this.context.createGain()

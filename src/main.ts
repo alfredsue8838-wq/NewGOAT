@@ -29,6 +29,8 @@ function home() {
   animate("home",document.querySelector("#atmosphere")!)
   overlay.replaceChildren()
   page.inert = false
+  const completed = save.records.filter(record=>record.stars).length
+  const badge = (n:number,total:number)=>n ? `<span class="badge">${n}/${total}</span>` : ''
   page.innerHTML = `<header class="toolbar">
     ${language()}${soundButton()}${circle('help', t('How to play', '玩法说明'), '?')}
     </header>
@@ -40,8 +42,8 @@ function home() {
       <nav class="main-actions">
         ${primary('play', t('Play','开始游戏'), 'Play')}
         <div class="menu-row">
-          <button class="glass" data-act="scenes">${item('map')}${t('Scenes','场景')}</button>
-          <button class="glass" data-act="album">${item('album')}${t('Album','图鉴')}</button>
+          <button class="glass" data-act="scenes">${item('map')}${t('Scenes','场景')}${badge(completed,5)}</button>
+          <button class="glass" data-act="album">${item('album')}${t('Album','图鉴')}${badge(collected(),15)}</button>
         </div>
       </nav>
     </div>`
@@ -58,7 +60,7 @@ import './search.css'
 import './panels.css'
 import { audio } from './audio'
 import { animate, burst } from './fx'
-import { loc, next } from './state'
+import { loc, next, collected } from './state'
 import { scenes, art } from './scenes'
 import { Search } from './search'
 import { album, howTo, pauseView, sceneList, scoreView, storyView, tourView } from './panels'
@@ -218,6 +220,7 @@ document.addEventListener('click', e=>{
   if (act !== 'language') toggleLanguage(false)
   if (!target || !act) {
     if (e.target===overlay && active!=='story-view') back?.()
+    if (!active && (e.target as Element).matches('.home,.brand')) burst(e.clientX,e.clientY)
     return
   }
   const id = Number(target.dataset.id)

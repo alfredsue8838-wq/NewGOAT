@@ -11,6 +11,7 @@ export function sceneList() {
     return `<button data-act="scene" data-id="${i}" class="scene-pick">
       <img src="${art(s)}" alt="" />
       <span class="scene-no">0${i+1}</span>
+      ${rec.best ? `<span class="best">${icon('Trophy')} ${formatTime(rec.best)}</span>` : ''}
       <div class="scene-info"><strong>${loc(s.place)}</strong><small>${loc(s.title)}</small>
         <div class="progress">${stars(rec.stars)} <span>${item('cards')} ${rec.cards.length}/3</span></div>
       </div>
@@ -91,7 +92,7 @@ export function scoreView(game: Search) {
   const r = game.round
   const win = r.phase==='won'
   const n = game.index
-  const last = n===scenes.length-1
+  const last = n===scenes.length-1 || game.completedTour
   const complete = save.records.every(r=>r.stars)
   const place = scenes[n]
   return `<div class="results">

@@ -45,7 +45,7 @@ async function verify(engine) {
     await page.setViewportSize({width:1024,height:690})
     await page.waitForTimeout(500)
     await page.screenshot({path:'test-results/'+name+'-landscape.png'})
-    const time = async()=>Number((await page.innerText('#time')).split(':')[1])
+    const time = async()=>(await page.innerText('#time')).split(':').reduce((s,t)=>s*60+Number(t),0)
     const tapAt = async locator=>{
       const box=await locator.boundingBox()
       await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)

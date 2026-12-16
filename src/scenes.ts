@@ -162,7 +162,7 @@ export const scenes: Scene[] = [
           '一把绸扇像一片花瓣。舞者依次开扇，便能让一朵花在舞台上绽放。春晚的俯拍镜头让屏幕前的观众也能看清队形里的巧思。'],
       },
       {
-        area: [1376, 438, 150, 70],
+        area: [1318, 438, 160, 70],
         title: ['Strings Across Time', '琵琶新声'],
         story: ['The pear-shaped pipa has four strings. Players roll their fingers in quick succession to make a single note shimmer. On the gala stage, that sound can mingle with electric guitar and synths.',
           '琵琶有四根弦，琴身形似半只梨。演奏者用轮指让琴音连绵不绝。春晚舞台上，这样的传统音色也能与电吉他、合成器碰撞出新旋律。'],

@@ -178,3 +178,23 @@
   .sharing { display: flex; gap: 12px; align-items: center; justify-content: center; }
   .print { width: min(44%,46dvh); margin: 0; }
 }
+
+.enter-code { margin: 13px auto -8px; color: #922437; font-size: 18px; min-height: 40px; }
+.scene-pick { height: clamp(89px, (100dvh - 270px - var(--b) - var(--t)) / 5, 121px); }
+#invite-code {
+  display: block; font: 24px var(--face); color: #5a192a; background: #fffaf0;
+  padding: 10px 4px; width: min(94%, 280px); border-radius: 14px; border: 2px solid #d49544;
+  margin: 18px auto; text-align: center; user-select: text; -webkit-user-select: text;
+}
+.code-line { font: 18px var(--face); color: #852337; margin: 0 auto 12px; user-select: all; -webkit-user-select: all; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .scene-list { grid-template-columns: 1fr 1fr; }
+  .panel.scenes { width: min(100%, 820px); }
+  .scene-pick { height: max(76px, 25dvh); }
+  .scene-pick .scene-info { margin-left: 41%; }
+  .scene-info strong { font-size: 19px; }
+  .scene-info small { font-size: 11px; }
+  .scene-pick>svg { display:none; }
+  .scene-pick .progress { font-size: 14px; }
+  .enter-code { margin-top: 6px; }
+}

@@ -1,3 +1,4 @@
+import { asset } from './assets'
 import './style.css'
 import { icon, item, primary, circle, soundButton } from './ui'
 import { t, save, persist } from './state'
@@ -33,8 +34,8 @@ function home() {
     </header>
     <div class="home">
       <h1 class="brand">
-        <button class="scout" data-act="scout" aria-label="${t('Say hi to the goat', '和小羊打个招呼')}"><img src="./art/scout.webp" alt="" /></button>
-        <img class="logo" src="./art/title-${save.lang}.webp" alt="${document.title}" />
+        <button class="scout" data-act="scout" aria-label="${t('Say hi to the goat', '和小羊打个招呼')}"><img src="${asset('art/scout.webp')}" alt="" /></button>
+        <img class="logo" src="${asset(`art/title-${save.lang}.webp`)}" alt="${document.title}" />
       </h1>
       <nav class="main-actions">
         ${primary('play', t('Play','开始游戏'), 'Play')}
@@ -144,9 +145,21 @@ function showStories(value:number,clue:boolean) {
   modal('story-view',clue?t('A little clue','场景线索'):t('Culture card','文化卡'),
     storyView(i,value%3,clue?'clue':'album'),()=>showAlbum(true))
 }
-function showScenes() {
-  const prev = active
-  modal('scenes',t('Choose a scene','选择场景'),sceneList(),prev==='tour'?tour:prev==='score'?score:dismiss)
+function showScenes(close = active==='tour'?tour:active==='score'?score:dismiss) {
+  modal('scenes',t('Choose a scene','选择场景'),sceneList()+
+    `<button data-act="enter" class="enter-code">${icon('Link')} ${t('Enter challenge code','输入挑战码')}</button>`,close)
+}
+function enterCode(close?:()=>void) {
+  modal('enter',t('Friend challenge','好友挑战'),
+    `<label for="invite-code">${t('Enter the code on a friend’s poster.','输入好友海报上的挑战码。')}</label>
+    <input id="invite-code" placeholder="GOAT-105214" autocomplete="off" maxlength="11" spellcheck="false">
+    ${primary('submit',t('Play challenge','接受挑战'),'Play')}`,()=>showScenes(close))
+  document.querySelector<HTMLInputElement>('#invite-code')!.focus()
+}
+function submitCode() {
+  const task = parseCode(document.querySelector<HTMLInputElement>('#invite-code')!.value)
+  if (task) void startScene(task.index,task.seed,task.goal)
+  else note(t('Check the six digits and try again.','请检查挑战码中的六位数字。'))
 }
 function score() {
   if (!game) return
@@ -173,7 +186,7 @@ async function startScene(index:number, seed?:number, goal?:number) {
   const img = preload(index)
   const timer = window.setTimeout(()=>{
     if (token===loadToken) modal('loading-view',loc(scenes[index].place),
-      `<div class="loading"><img src="./art/scout.webp" alt=""><span>${t('Setting the scene…','正在布置场景…')}</span></div>`,home)
+      `<div class="loading"><img src="${asset('art/scout.webp')}" alt=""><span>${t('Setting the scene…','正在布置场景…')}</span></div>`,home)
   },180)
   try {
     await img.decode()
@@ -226,6 +239,8 @@ document.addEventListener('click', e=>{
     case 'album': showAlbum(active==='story-view'); break
     case 'reread': case 'clue': showStories(id,act==='clue'); break
     case 'scenes': showScenes(); break
+    case 'enter': enterCode(back); break
+    case 'submit': submitCode(); break
     case 'play': void startScene(next()); break
     case 'scene': void startScene(id); break
     case 'retry': void startScene(selected,game?.challenge!=null ? game.seed : undefined,game?.challenge); break
@@ -251,6 +266,11 @@ document.addEventListener('click', e=>{
   }
 })
 document.addEventListener('keydown',e=>{
+  if (e.key==='Enter' && (e.target as HTMLElement).id==='invite-code') {
+    e.preventDefault()
+    audio.unlock()
+    submitCode()
+  }
   if (e.key==='Escape') {
     const menu = document.querySelector<HTMLElement>('.lang-menu')
     if (menu && !menu.hidden) toggleLanguage(false)
@@ -258,8 +278,8 @@ document.addEventListener('keydown',e=>{
     else pause()
   }
   if (e.key==='Tab' && active) {
-    const buttons = [...overlay.querySelectorAll<HTMLButtonElement>('button:not([disabled])')]
-    const i = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const buttons = [...overlay.querySelectorAll<HTMLElement>('button:not([disabled],[hidden]),input')]
+    const i = buttons.indexOf(document.activeElement as HTMLElement)
     if (buttons.length && (i===-1 || (!e.shiftKey && i===buttons.length-1) || (e.shiftKey && i===0))) {
       e.preventDefault()
       buttons[e.shiftKey?buttons.length-1:0].focus()
@@ -278,12 +298,13 @@ home()
 window.addEventListener('load',()=>preload(next()))
 
 import { challengeText, copyLink, download, poster, sharingPanel } from './share'
-import { parseChallenge } from './challenge'
+import { parseChallenge, parseCode } from './challenge'
 import { formatTime } from './game'
 
 let imageUrl = ''
 let shareFile: File | undefined
 let shareData: ShareData = {}
+let shareCopy = ''
 function cleanupPoster() {
   if (imageUrl) URL.revokeObjectURL(imageUrl)
   imageUrl = ''
@@ -293,9 +314,10 @@ async function sharePanel() {
   if (!game) return
   const all = active==='tour'
   const data = challengeText(game,all)
-  shareData = data
+  shareData = {title:data.title,text:data.text,...(data.url?{url:data.url}:{})}
+  shareCopy = data.url || data.code || data.text
   cleanupPoster()
-  modal('share-panel',t('Challenge friends','挑战好友'),sharingPanel(),()=>{
+  modal('share-panel',t('Challenge friends','挑战好友'),sharingPanel(data.code),()=>{
     cleanupPoster()
     if (all) tour()
     else score()
@@ -319,13 +341,12 @@ async function sharePanel() {
 }
 
 async function copy() {
-  if (!shareData.url) return
   let done = false
-  try { done = await copyLink(shareData.url) } catch { /* Manual copy below */ }
-  if (done) note(t('Link copied!','链接已复制！'))
+  try { done = await copyLink(shareCopy) } catch { /* Manual copy below */ }
+  if (done) note(shareData.url?t('Link copied!','链接已复制！'):t('Copied!','复制成功！'))
   else {
     const box = document.createElement('input')
-    box.value = shareData.url
+    box.value = shareCopy
     box.readOnly = true
     box.className = 'manual-copy'
     overlay.querySelector('.manual-copy')?.remove()

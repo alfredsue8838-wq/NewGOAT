@@ -1,16 +1,20 @@
+import { asset } from './assets'
 import { scenes, art } from './scenes'
 import { t,loc,save,collected } from './state'
 import { formatTime } from './game'
-import { link } from './challenge'
+import { link, challengeCode } from './challenge'
 import type { Search } from './search'
 import { icon, primary } from './ui'
 
-export function sharingPanel() {
+const offline = location.protocol === 'file:'
+
+export function sharingPanel(code:string) {
   return `<div class="sharing">
     <div class="print"><span>${t('Making your poster…','正在制作海报…')}</span></div>
-    <div class="share-buttons">${primary('native',t('Share','分享'),'Share2')}
+    <div class="share-buttons">${code ? `<p class="code-line">${code}</p>`:''}
+    ${primary('native',t('Share','分享'),'Share2')}
     <div class="minor">
-      <button data-act="copy">${icon('Link')}${t('Copy link','复制链接')}</button>
+      <button data-act="copy">${icon('Link')}${offline ? code ? t('Copy code','复制挑战码') : t('Copy text','复制文字') : t('Copy link','复制链接')}</button>
       <button data-act="download">${icon('Download')}${t('Save image','保存海报')}</button>
     </div></div></div>`
 }
@@ -32,16 +36,18 @@ export function challengeText(game:Search,tour:boolean) {
       `我用 ${formatTime(r.elapsed)} 在${place}找到了全部 5 只小羊！你能比我更快吗？`):
     t(`I spotted ${r.goats.size}/5 hidden goats in ${place}. Can you find them all?`,
       `我在${place}找到了 ${r.goats.size}/5 只小羊。你能找齐吗？`)
-  const url = link(location.href,tour ? undefined : {index,seed,goal:win?r.elapsed:0})
-  return {title,text:msg,url}
+  const task = {index,seed,goal:win?r.elapsed:0}
+  const code = tour ? '' : challengeCode(task)
+  const url = offline ? '' : link(location.href,tour ? undefined : task)
+  return {title,text:msg+(code?' '+code:''),url,code}
 }
 
 export async function poster(game:Search,tour:boolean,url:string) {
   const {round:r,index} = game
   const scene = scenes[index]
   const [bg,logo,goat,atlas] = await Promise.all([
-    load(tour?'./art/festival.webp':art(scene)),load(`./art/title-${save.lang}.webp`),
-    load('./art/scout.webp'),load('./art/items.webp'),document.fonts.ready,
+    load(tour?asset('art/festival.webp'):art(scene)),load(asset(`art/title-${save.lang}.webp`)),
+    load(asset('art/scout.webp')),load(asset('art/items.webp')),document.fonts.ready,
   ])
   const canvas = document.createElement('canvas')
   const c = canvas.getContext('2d')!
@@ -96,13 +102,14 @@ export async function poster(game:Search,tour:boolean,url:string) {
     if (i===0) c.drawImage(goat,x-65,854,130,87)
     else sticker(i===1?0:tour?2:1,1,x,899,92)
   }
-  const qr = await import('qrcode').then(m=>m.default.toCanvas(url,{
+  const qr = url && await import('qrcode').then(m=>m.default.toCanvas(url,{
     margin:1,width:212,color:{dark:'#4e1830ff',light:'#fff3d6ff'},errorCorrectionLevel:'M',
   })).catch(()=>null)
   const cx = qr ? 425 : 540
   const invite = tour?t('Your turn!','该你上场啦！'):t('Can you find all 5?','你能找齐五只吗？')
   line(invite,cx,1228,61,'#b62132',633)
-  line(tour?t('Explore the whole festival','一起来逛新春庆典') : t('Same scene. Same hiding spots.','同一场景，同样藏点，等你挑战'),cx,1298,37,'#5a2333',622)
+  const code = challengeCode({index,seed:game.seed,goal:r.phase==='won'?r.elapsed:0})
+  line(tour?t('Explore the whole festival','一起来逛新春庆典') : code,cx,1298,45,'#5a2333',622)
   if (qr) c.drawImage(qr,769,1135)
   rect(17,17,1046,1406,49,'transparent','#ffe28d',6)
   return await new Promise<File>((ok,bad)=>canvas.toBlob(b=>b?ok(new File([b],'hidden-goat.png',{type:'image/png'})):bad()))

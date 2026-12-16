@@ -1,3 +1,4 @@
+import { asset } from './assets'
 import { art, scenes, type Scene } from './scenes'
 import { save, t, loc, collected } from './state'
 import { formatTime } from './game'
@@ -121,7 +122,7 @@ export function scoreView(game: Search) {
 export function tourView() {
   const count = save.records.reduce((n,r)=>n+r.stars,0)
   return `<div class="results tour">
-    <img class="tour-goat" src="./art/scout.webp" alt="">
+    <img class="tour-goat" src="${asset('art/scout.webp')}" alt="">
     <h3>${t('25 goats found across 5 celebrations!', '五场庆典，25 只小羊全部找到！')}</h3>
     <div class="numbers"><span>${item('star')}${count}/15</span><span>${item('cards')}${collected()}/15</span></div>
     ${primary('share',t('Share tour','分享旅程'),'Share2')}

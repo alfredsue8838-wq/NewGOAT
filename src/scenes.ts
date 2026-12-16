@@ -1,3 +1,4 @@
+import { asset } from './assets.ts'
 import type { Copy } from './state'
 
 // World coordinates are independent of CSS size, orientation and pixel density.
@@ -16,7 +17,7 @@ export type Scene = {
   spots: [Spot, Spot][]
   cards: Card[]
 }
-export const art = (scene: Scene) => `./art/${scene.id}.webp`
+export const art = (scene: Scene) => asset(`art/${scene.id}.webp`)
 
 export const scenes: Scene[] = [
   {

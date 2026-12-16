@@ -1,3 +1,4 @@
+import { asset } from './assets'
 import { save } from './state'
 
 type Cue = 'click'|'miss'|'found'|'card'|'hint'|'tick'|'win'|'timeout'|'hello'|'start'
@@ -53,7 +54,7 @@ class AudioDirector {
     try {
       let buffer = this.cache.get(id)
       if (!buffer) {
-        const res = await fetch(`./sound/${id}.mp3`)
+        const res = await fetch(asset(`sound/${id}.mp3`))
         if (!res.ok) return
         buffer = await c.decodeAudioData(await res.arrayBuffer())
         if (this.cache.size >= 2) this.cache.delete(this.cache.keys().next().value!)

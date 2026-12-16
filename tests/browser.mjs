@@ -1,13 +1,13 @@
 import { chromium } from 'playwright'
-import { preview } from 'vite'
+import { testSite } from './preview.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import jsQR from 'jsqr'
 import { PNG } from 'pngjs'
 import { parseChallenge } from '../src/challenge.ts'
 
-const server = await preview({ preview: { host: '127.0.0.1', port: 4217, open: false } })
-const base = server.resolvedUrls.local[0]
+const server = await testSite(4217)
+const base = server.url
 const executablePath =
   process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
 const browser = await chromium.launch({ executablePath })
@@ -56,7 +56,7 @@ async function desktop() {
     await act(p, 'play')
     await act(p, 'start')
     for (let s = 0; s < 5; s++) {
-      await p.waitForSelector('.world')
+      await p.waitForSelector('.target:visible')
       assert.equal(await p.locator('.target').count(), 5)
       assert.equal(await p.locator('.sparkle').count(), 3)
       await delay(p)
@@ -143,6 +143,17 @@ async function mobile() {
     await act(p, 'zh')
     await delay(p, 750)
     await shot(p, 'title-zh')
+    // The mascot sits between the header controls on small landscape screens.
+    await p.setViewportSize({ width: 480, height: 320 })
+    // It continuously bobs, so check a real tap at its current center.
+    await p.evaluate(() => {
+      document
+        .querySelector('.scout')
+        .addEventListener('click', () => (window.greeted = true), { once: true })
+    })
+    await point(p, '.scout', true)
+    await p.waitForFunction(() => window.greeted)
+    await p.setViewportSize({ width: 390, height: 844 })
     await p.reload()
     assert.equal(await p.title(), '快来找找小羊！')
     await act(p, 'album')
@@ -286,5 +297,5 @@ try {
   console.log('No browser errors or HTTP failures.')
 } finally {
   await browser.close()
-  await server.close()
+  await server.close?.()
 }

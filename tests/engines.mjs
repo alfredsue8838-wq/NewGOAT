@@ -1,6 +1,6 @@
 // Optional cross-engine check: install Playwright's Firefox and WebKit builds first.
 import { firefox, webkit, chromium } from 'playwright'
-import { preview } from 'vite'
+import { testSite } from './preview.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -8,10 +8,8 @@ import { createServer } from 'node:http'
 
 fs.mkdirSync('test-results', { recursive: true })
 const offline = process.argv[2]
-const server = offline
-  ? undefined
-  : await preview({ preview: { host: '127.0.0.1', port: 4258, open: false } })
-const url = offline ? pathToFileURL(offline).href : server.resolvedUrls.local[0]
+const server = offline ? undefined : await testSite(4258)
+const url = offline ? pathToFileURL(offline).href : server.url
 // Managed Chromium does not permit file: navigation. Expose just the HTML without an asset directory.
 const single =
   offline &&
@@ -71,6 +69,11 @@ async function verify(engine) {
     await tap('play')
     await tap('start')
     await page.waitForSelector('.world')
+    // In reduced-motion mode even a tiny transition delays the camera by a frame.
+    assert.equal(
+      await page.locator('.world').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+      0,
+    )
     await page.waitForFunction(() => window.music.some((duration) => duration > 33 && duration < 34))
     assert.equal(await page.locator('.target').count(), 5)
     await page.screenshot({ path: 'test-results/' + name + '-play.png' })
@@ -127,6 +130,6 @@ try {
   )
   for (const result of results) if (result.status === 'rejected') throw result.reason
 } finally {
-  await server?.close()
+  await server?.close?.()
   if (single) single.close()
 }

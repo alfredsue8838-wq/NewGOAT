@@ -5,7 +5,7 @@ import { t, save, persist, loc, next, collected } from './state'
 import './search.css'
 import './panels.css'
 import { audio } from './audio'
-import { animate, burst } from './fx'
+import { animate, burst, clearBurst } from './fx'
 import { scenes, art } from './scenes'
 import { Search } from './search'
 import { album, howTo, pauseView, sceneList, scoreView, storyView, tourView } from './panels'
@@ -85,6 +85,7 @@ function note(msg: string, duration = 1900) {
   popTimeout = window.setTimeout(() => (toast.textContent = ''), duration)
 }
 function clean() {
+  clearBurst()
   loadToken++
   game?.destroy()
   game = undefined
@@ -103,6 +104,7 @@ function dismiss() {
   returnFocus = null
 }
 function modal(name: string, title: string, body: string, close?: () => void) {
+  if (name !== 'score' && name !== 'tour-view') clearBurst()
   note('')
   if (!page.inert) returnFocus = document.activeElement as HTMLElement
   page.inert = true

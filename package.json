@@ -1,6 +1,6 @@
 {
   "name": "find-the-hidden-goat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A bilingual Spring Festival hidden-object adventure",
   "private": true,
   "type": "module",
@@ -10,6 +10,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:portrait": "node tests/portrait.mjs",
     "offline": "node scripts/offline.mjs",
     "test:engines": "node tests/engines.mjs",
     "brand": "node scripts/brand.mjs",

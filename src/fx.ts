@@ -293,6 +293,15 @@ export function animate(id: string, canvas: HTMLCanvasElement) {
   frame = requestAnimationFrame(tick)
 }
 
+let confetti = 0
+export function clearBurst() {
+  if (!confetti) return
+  cancelAnimationFrame(confetti)
+  confetti = 0
+  const canvas = document.querySelector<HTMLCanvasElement>('#celebrate')!
+  canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height)
+}
+
 export function burst(x: number, y: number, win = false) {
   if (reduced.matches) return
   const canvas = document.querySelector<HTMLCanvasElement>('#celebrate')!
@@ -317,7 +326,10 @@ export function burst(x: number, y: number, win = false) {
   function step(now: number) {
     const t = (now - start) / 1000
     c.clearRect(0, 0, canvas.width, canvas.height)
-    if (t > (win ? 2.6 : 0.68)) return
+    if (t > (win ? 2.6 : 0.68)) {
+      confetti = 0
+      return
+    }
     for (const p of points) {
       c.save()
       c.globalAlpha = Math.max(0, Math.min(1, win ? 2.6 - t : 1 - t * 1.5))
@@ -335,4 +347,3 @@ export function burst(x: number, y: number, win = false) {
   cancelAnimationFrame(confetti)
   confetti = requestAnimationFrame(step)
 }
-let confetti = 0

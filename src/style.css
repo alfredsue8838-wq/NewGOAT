@@ -199,6 +199,7 @@ canvas {
 }
 .toolbar {
   position: absolute;
+  pointer-events: none;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -206,6 +207,9 @@ canvas {
   top: calc(var(--t) + var(--edge));
   left: calc(var(--l) + var(--edge));
   right: calc(var(--r) + var(--edge));
+}
+.toolbar > * {
+  pointer-events: auto;
 }
 .lang {
   height: var(--orb);
@@ -483,6 +487,6 @@ canvas {
     animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }

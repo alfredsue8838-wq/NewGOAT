@@ -6,9 +6,11 @@ A mobile-first, English / 简体中文 Spring Festival hidden-object game. Five 
 
 ## 试玩与部署
 
+手机试玩时，打开当前云环境提供的 HTTPS 预览链接，按 **Play → Let’s go!** 开始。首次进入默认为英文，左上角 **EN → 简体中文** 可切换语言。预览仅供环境所有者使用。若 App 内置浏览器无法进入，用手机浏览器打开同一链接并登录相同账号。直接点开 HTML 附件可能只显示源代码。
+
 - 使用 Node.js 24。先运行 `npm ci`，再用 `npm run dev` 启动本地开发服务器。无需账号、密钥、数据库或外部素材服务。
 - `npm run build` 先执行 TypeScript 严格检查，再输出 `dist/`。将该目录的**内容**部署到静态 HTTPS 站点。支持子目录。用 `npm run preview` 在本机验证构建。
-- `npm run offline` 另行生成 `release/Find-the-Hidden-GOAT-v1.0.0.html`。下载后用允许本地 HTML 和 JavaScript 的浏览器打开。手机文件预览器可能只显示静态内容，移动端优先使用 HTTPS 站点。
+- `npm run offline` 另行生成 `release/Find-the-Hidden-GOAT-v1.0.1.html`。下载后用允许本地 HTML 和 JavaScript 的浏览器打开。手机文件预览器可能只显示静态内容，移动端优先使用 HTTPS 站点。
 - 分享链接基于当前网页地址。仅能访问内网、预览环境或本机的地址不会自动变成公网地址。部署时可将 `index.html` 的 `og:image` 替换为站点的绝对 HTTPS 图片地址。
 - 在网页端，海报包含二维码和挑战码。离线文件不分享本机文件路径，使用挑战码复现同局。让朋友在 **Scenes → Enter challenge code** 输入六位数字或带 `GOAT-` 前缀的完整编码。挑战时间精确到 0.1 秒，挑战重试保留藏点。原生分享取决于浏览器支持和安全上下文，可改用复制或保存图片。
 
@@ -36,9 +38,13 @@ A mobile-first, English / 简体中文 Spring Festival hidden-object game. Five 
 | --- | --- |
 | `npm test` | 计时、暂停、去重、星级、所有 160 个布局与挑战码 |
 | `npm run test:browser` | 先构建。Chromium 实际通关五关，验证超时、触控、旋转、存档、二维码与链接。结果截图在 `test-results/` |
-| `npm run test:engines` | 在 WebKit、Firefox、Chromium 中完成一关并验证海报和挑战码。加 `-- release/Find-the-Hidden-GOAT-v1.0.0.html` 测试单文件版本 |
+| `npm run test:portrait` | Chromium 和 WebKit 全程竖屏触控通关五关，检查文化卡弹窗、加时、三星结算和图鉴保存 |
+| `npm run test:portrait -- --spots` | 开启减少动态效果，以二倍像素密度检查每关两套互补布局中的所有 50 个候选藏点 |
+| `npm run test:engines` | 在 WebKit、Firefox、Chromium 中完成一关并验证海报和挑战码。加 `-- release/Find-the-Hidden-GOAT-v1.0.1.html` 测试单文件版本 |
 | `npm run brand` | 从游戏主界面重新生成社交封面和方形主屏图标 |
 | `npm run format` | 格式化 TypeScript、CSS、构建脚本与测试 |
+
+网页测试默认自行启动并关闭本机预览服务。若要测试已在本机运行的实例，可设置 `TEST_PORT`，例如 `TEST_PORT=3000 npm run test:portrait`。测试结束后已有服务会继续运行。
 
 自动化浏览器使用 Playwright。系统没有兼容浏览器时可运行 `npx playwright install --with-deps chromium firefox webkit`。基础测试可用系统 Chromium，`CHROMIUM_PATH` 可指定路径。跨引擎脚本支持 `ENGINE=webkit` 等单引擎选择。
 
@@ -48,4 +54,4 @@ A mobile-first, English / 简体中文 Spring Festival hidden-object game. Five 
 
 ## 版本
 
-`v1.0.0` 为首个可玩版本，源码与音画资源使用 Git 管理。依赖以 `package-lock.json` 锁定。详见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本为 `v1.0.1`，沿用 `v1.0.0` 的本机存档与挑战码。源码与音画资源使用 Git 管理。依赖以 `package-lock.json` 锁定。详见 [CHANGELOG.md](CHANGELOG.md)。

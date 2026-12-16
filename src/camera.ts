@@ -135,6 +135,15 @@ export class Viewport {
       if (!this.dragged && distance(this.first, p) < 9) tap(p.x, p.y)
       else if (performance.now() - this.last < 80) this.glide()
     }
+    // The pointer handler already consumes each tap. A synthetic click can otherwise
+    // land on the close or resume button of the card that just replaced the scene.
+    view.addEventListener(
+      'touchend',
+      (e) => {
+        if (e.cancelable) e.preventDefault()
+      },
+      { passive: false, signal: this.signal.signal },
+    )
     view.addEventListener(
       'wheel',
       (e) => {
